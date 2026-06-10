@@ -323,9 +323,9 @@ export default function LiveStatus() {
     setLoading(true);
     setData(null);
     try {
-      const res  = await fetch(`/api/live-status/${clean}`);
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? `Server error ${res.status}`);
+      // Use the centralised api.js helper (handles dev proxy, production base
+      // URL, content-type guarding, and clean error messages).
+      const json = await fetchTrainStatus(clean);
       setData(json);
     } catch (e) {
       setError(e.message);

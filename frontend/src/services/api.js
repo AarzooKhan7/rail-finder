@@ -21,12 +21,38 @@ const API_BASE = import.meta.env.PROD
 
 async function apiFetch(path, options = {}) {
   const url = `${API_BASE}${path}`;
-  const res  = await fetch(url, options);
+
+  // Catch network-level failures (backend not running, DNS failure, etc.)
+  let res;
+  try {
+    res = await fetch(url, options);
+  } catch {
+    throw new Error(
+      'Cannot reach the API server. ' +
+      'In development make sure the backend is running on port 3000.'
+    );
+  }
+
   if (!res.ok) {
-    let message = `HTTP ${res.status}`;
-    try { const j = await res.json(); message = j.error ?? message; } catch {}
+    let message = `Server error ${res.status}`;
+    // Only try to parse JSON from the error body if the server said it's JSON
+    const errCt = res.headers.get('content-type') ?? '';
+    if (errCt.includes('application/json')) {
+      try { const j = await res.json(); message = j.error ?? message; } catch {}
+    }
     throw new Error(message);
   }
+
+  // Guard against HTML responses (Vercel 404 pages, Vite proxy error pages, etc.)
+  // These cause "Unexpected token '<'" when we try to parse them as JSON.
+  const ct = res.headers.get('content-type') ?? '';
+  if (!ct.includes('application/json')) {
+    throw new Error(
+      'The API returned an unexpected response (not JSON). ' +
+      'Check that the backend server is running.'
+    );
+  }
+
   return res.json();
 }
 

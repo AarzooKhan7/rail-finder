@@ -1,349 +1,415 @@
 {
-  "_note": "Seemanchal Express hub arrivals from IRCTC timetable. Connecting-train metadata from published schedules (journeyMins estimated).",
-
-  "originTrain": {
-    "trainNo":      "12487",
-    "trainName":    "Seemanchal Express",
-    "trainType":    "Superfast",
-    "runningDays":  ["M","T","W","Th","F","Sa","Su"],
-    "classes":      ["1A","2A","3A","SL"],
-    "source":       "JBN",
-    "sourceName":   "Jogbani",
-    "departure":    "20:35",
-    "totalDistanceKm": 1658,
-    "hubs": [
-      { "code": "KIR",      "name": "Katihar Junction",     "arrival": "22:30", "dayOffset": 0, "platform": 2  },
-      { "code": "BJU",      "name": "Barauni Junction",     "arrival": "01:00", "dayOffset": 1, "platform": 4  },
-      { "code": "PNBE",     "name": "Patna Junction",       "arrival": "04:15", "dayOffset": 1, "platform": 8  },
-      { "code": "BSB",      "name": "Varanasi Junction",    "arrival": "13:45", "dayOffset": 1, "platform": 9  },
-      { "code": "CNB",      "name": "Kanpur Central",       "arrival": "20:15", "dayOffset": 1, "platform": 4  },
-      { "code": "NDLS/NZM", "name": "Delhi / Nizamuddin",  "arrival": "08:05", "dayOffset": 2, "platform": 16 }
-    ]
-  },
-
-  "destination": {
-    "code": "RKMP",
-    "name": "Rani Kamlapati (Bhopal)"
-  },
-
-  "validDestinations": ["RKMP", "BPL"],
-
   "routes": [
-
     {
-      "viaStation": "Katihar Junction (KIR)",
+      "id": "KIR-001",
+      "via": "Katihar Junction",
       "viaCode": "KIR",
-      "trains": [
-        {
-          "name": "Kyq Dadn Exp", "id": "19306",
-          "trainType": "Express", "runningDays": ["Su"],
-          "classes": ["3A","SL","GN"],
-          "departure": "17:20", "destination": "SHRN",
-          "journeyMins": null, "distanceKm": 2200, "expectedPlatform": 3
-        },
-        {
-          "name": "Agtl Rkmp Spl", "id": "01666",
-          "trainType": "Special", "runningDays": ["Su","M"],
-          "classes": ["3A","SL"],
-          "departure": "17:20", "destination": "RKMP",
-          "journeyMins": 940, "distanceKm": 1230, "expectedPlatform": 1
-        }
-      ]
+      "connectingTrain": "Kyq Dadn Exp",
+      "connectingCode": "19306",
+      "connectingDepartureHub": "17:20",
+      "destinationArrival": "23:40 (SHRN)"
     },
-
     {
-      "viaStation": "Barauni Junction (BJU)",
+      "id": "KIR-002",
+      "via": "Katihar Junction",
+      "viaCode": "KIR",
+      "connectingTrain": "Agtl Rkmp Spl",
+      "connectingCode": "01666",
+      "connectingDepartureHub": "17:20",
+      "destinationArrival": "16:35 (RKMP)"
+    },
+    {
+      "id": "KIR-003",
+      "via": "Katihar Junction",
+      "viaCode": "KIR",
+      "origin": "Northeast Exp",
+      "originCode": "12505",
+      "originArrivalHub": "15:00 (CNB)",
+      "connectingTrain": "Ljn Pune Exp",
+      "connectingCode": "12104",
+      "connectingDepartureHub": "17:55",
+      "destinationArrival": "02:55 (BPL)"
+    },
+    {
+      "id": "KIR-004",
+      "via": "Katihar Junction",
+      "viaCode": "KIR",
+      "origin": "Seemanchal Exp",
+      "originCode": "12487",
+      "originArrivalHub": "14:15 (CNB)",
+      "connectingTrain": "Ljn Pune Exp",
+      "connectingCode": "12104",
+      "connectingDepartureHub": "17:55",
+      "destinationArrival": "02:55 (BPL)"
+    },
+    {
+      "id": "BJU-001",
+      "via": "Barauni Junction",
       "viaCode": "BJU",
-      "trains": [
-        {
-          "name": "Kir Mmct Spl", "id": "09190",
-          "trainType": "Special", "runningDays": ["M"],
-          "classes": ["3A","SL"],
-          "departure": "03:10", "destination": "SHRN",
-          "journeyMins": null, "distanceKm": 1100, "expectedPlatform": 2
-        },
-        {
-          "name": "Shc Adi Exp", "id": "19484",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["3A","SL","GN"],
-          "departure": "19:35", "destination": "RKMP",
-          "journeyMins": 805, "distanceKm": 1200, "expectedPlatform": 1
-        }
-      ]
+      "connectingTrain": "Kir Mmct Spl",
+      "connectingCode": "09190",
+      "connectingDepartureHub": "03:10",
+      "destinationArrival": "03:50 (SHRN)"
     },
-
     {
-      "viaStation": "Patna Junction (PNBE)",
+      "id": "BJU-002",
+      "via": "Barauni Junction",
+      "viaCode": "BJU",
+      "connectingTrain": "Shc Adi Exp",
+      "connectingCode": "19484",
+      "connectingDepartureHub": "19:35",
+      "destinationArrival": "20:15 (RKMP)"
+    },
+    {
+      "id": "PNBE-001",
+      "via": "Patna Junction",
       "viaCode": "PNBE",
-      "trains": [
-        {
-          "name": "Pnbe Adi Exp", "id": "19422",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL"],
-          "departure": "10:15", "destination": "SHRN",
-          "journeyMins": null, "distanceKm": 1540, "expectedPlatform": 6
-        },
-        {
-          "name": "Indore Express", "id": "19314",
-          "trainType": "Express", "runningDays": ["T","F"],
-          "classes": ["2A","3A","SL"],
-          "departure": "11:25", "destination": "SHRN",
-          "journeyMins": null, "distanceKm": 1180, "expectedPlatform": 7
-        },
-        {
-          "name": "Pnbe Dadn Spl", "id": "09344",
-          "trainType": "Special", "runningDays": ["Sa"],
-          "classes": ["3A","SL"],
-          "departure": "21:30", "destination": "SHRN",
-          "journeyMins": null, "distanceKm": 1900, "expectedPlatform": 5
-        }
-      ]
+      "connectingTrain": "Pnbe Adi Exp",
+      "connectingCode": "19422",
+      "connectingDepartureHub": "10:15",
+      "destinationArrival": "05:55 (SHRN)"
     },
-
     {
-      "viaStation": "Varanasi Junction (BSB)",
+      "id": "PNBE-002",
+      "via": "Patna Junction",
+      "viaCode": "PNBE",
+      "connectingTrain": "Indore Express",
+      "connectingCode": "19314",
+      "connectingDepartureHub": "11:25",
+      "destinationArrival": "09:30 (SHRN)"
+    },
+    {
+      "id": "PNBE-003",
+      "via": "Patna Junction",
+      "viaCode": "PNBE",
+      "connectingTrain": "Pnbe Dadn Spl",
+      "connectingCode": "09344",
+      "connectingDepartureHub": "21:30",
+      "destinationArrival": "19:03 (SHRN)"
+    },
+    {
+      "id": "DDU-001",
+      "via": "Pt. Deen Dayal Upadhyaya",
+      "viaCode": "DDU",
+      "connectingTrain": "Shipra Express",
+      "connectingCode": "22912",
+      "connectingDepartureHub": "04:50",
+      "destinationArrival": "19:30 (SHRN)"
+    },
+    {
+      "id": "BSB-001",
+      "via": "Varanasi Junction",
       "viaCode": "BSB",
-      "trains": [
-        {
-          "name": "Gkp Adi Express", "id": "19490",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL"],
-          "departure": "02:25", "destination": "SHRN",
-          "journeyMins": null, "distanceKm": 900, "expectedPlatform": 3
-        },
-        {
-          "name": "Mahakal Express", "id": "20413",
-          "trainType": "Express", "runningDays": ["T","Sa"],
-          "classes": ["3A","SL"],
-          "departure": "14:00", "destination": "SHRN",
-          "journeyMins": null, "distanceKm": 900, "expectedPlatform": 5
-        },
-        {
-          "name": "Kamayani Exp", "id": "11072",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL"],
-          "departure": "16:00", "destination": "BPL",
-          "journeyMins": 960, "distanceKm": 924, "expectedPlatform": 2
-        },
-        {
-          "name": "Gkp Dr Spl", "id": "01028",
-          "trainType": "Special", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["3A","SL"],
-          "departure": "18:57", "destination": "RKMP",
-          "journeyMins": 1023, "distanceKm": 950, "expectedPlatform": 4
-        }
-      ]
+      "connectingTrain": "Gkp Adi Express",
+      "connectingCode": "19490",
+      "connectingDepartureHub": "02:25",
+      "destinationArrival": "17:15 (SHRN)"
     },
-
     {
-      "viaStation": "Kanpur Central (CNB)",
+      "id": "BSB-002",
+      "via": "Varanasi Junction",
+      "viaCode": "BSB",
+      "connectingTrain": "Mahakal Express",
+      "connectingCode": "20413",
+      "connectingDepartureHub": "14:00",
+      "destinationArrival": "04:40 (SHRN)"
+    },
+    {
+      "id": "BSB-003",
+      "via": "Varanasi Junction",
+      "viaCode": "BSB",
+      "connectingTrain": "Kamayani Exp",
+      "connectingCode": "11072",
+      "connectingDepartureHub": "16:00",
+      "destinationArrival": "07:25 (BPL)"
+    },
+    {
+      "id": "BSB-004",
+      "via": "Banaras",
+      "viaCode": "BNRS",
+      "connectingTrain": "Amrit Bharat Exp",
+      "connectingCode": "22589",
+      "connectingDepartureHub": "18:15",
+      "destinationArrival": "08:07 (RKMP)"
+    },
+    {
+      "id": "BSB-005",
+      "via": "Varanasi Junction",
+      "viaCode": "BSB",
+      "connectingTrain": "Gkp Dr Spl",
+      "connectingCode": "01028",
+      "connectingDepartureHub": "18:57",
+      "destinationArrival": "13:50 (RKMP)"
+    },
+    {
+      "id": "BSB-006",
+      "via": "Varanasi Junction",
+      "viaCode": "BSB",
+      "connectingTrain": "Pnbe Adi Exp",
+      "connectingCode": "19422",
+      "connectingDepartureHub": "15:35",
+      "destinationArrival": "05:55 (SHRN)"
+    },
+    {
+      "id": "CNB-001",
+      "via": "Kanpur Central",
       "viaCode": "CNB",
-      "trains": [
-        {
-          "name": "Ljn Pune Exp", "id": "12104",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL"],
-          "departure": "17:55", "destination": "BPL",
-          "journeyMins": 575, "distanceKm": 418, "expectedPlatform": 7
-        },
-        {
-          "name": "Pbh Bpl Express", "id": "12184",
-          "trainType": "Express", "runningDays": ["T","Th","Sa"],
-          "classes": ["2A","3A","SL","GN"],
-          "departure": "00:07", "destination": "BPL",
-          "journeyMins": 563, "distanceKm": 418, "expectedPlatform": 3
-        },
-        {
-          "name": "Gkp Hdp Spl", "id": "01416",
-          "trainType": "Special", "runningDays": ["M","W","F"],
-          "classes": ["3A","SL"],
-          "departure": "00:25", "destination": "RKMP",
-          "journeyMins": 605, "distanceKm": 426, "expectedPlatform": 6
-        },
-        {
-          "name": "Pnbe Indb Exp", "id": "19322",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["3A","SL","GN"],
-          "departure": "00:35", "destination": "SHRN",
-          "journeyMins": null, "distanceKm": 420, "expectedPlatform": 4
-        },
-        {
-          "name": "Kushinagar Exp", "id": "22537",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL","GN"],
-          "departure": "01:30", "destination": "BPL",
-          "journeyMins": 510, "distanceKm": 418, "expectedPlatform": 3
-        },
-        {
-          "name": "Gkp Ltt Sf Exp", "id": "20104",
-          "trainType": "Superfast", "runningDays": ["T","Sa"],
-          "classes": ["2A","3A","SL"],
-          "departure": "06:20", "destination": "BPL",
-          "journeyMins": 495, "distanceKm": 418, "expectedPlatform": 8
-        },
-        {
-          "name": "Udyog Nagri Exp", "id": "12174",
-          "trainType": "Express", "runningDays": ["M","W","F"],
-          "classes": ["3A","SL","GN"],
-          "departure": "07:50", "destination": "BPL",
-          "journeyMins": 495, "distanceKm": 418, "expectedPlatform": 5
-        },
-        {
-          "name": "Ltt Express", "id": "12144",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL"],
-          "departure": "08:20", "destination": "BPL",
-          "journeyMins": 535, "distanceKm": 418, "expectedPlatform": 2
-        },
-        {
-          "name": "Rapti Sagar Exp", "id": "12521",
-          "trainType": "Express", "runningDays": ["M","W","F"],
-          "classes": ["2A","3A","SL"],
-          "departure": "13:17", "destination": "BPL",
-          "journeyMins": 493, "distanceKm": 418, "expectedPlatform": 4
-        },
-        {
-          "name": "Gkp Pnvl Exp", "id": "15065",
-          "trainType": "Express", "runningDays": ["M","Th"],
-          "classes": ["2A","3A","SL","GN"],
-          "departure": "16:00", "destination": "RKMP",
-          "journeyMins": 515, "distanceKm": 426, "expectedPlatform": 7
-        },
-        {
-          "name": "Gkp Ypr Express", "id": "15023",
-          "trainType": "Express", "runningDays": ["M","Th","Sa"],
-          "classes": ["2A","3A","SL"],
-          "departure": "17:55", "destination": "BPL",
-          "journeyMins": 540, "distanceKm": 418, "expectedPlatform": 9
-        },
-        {
-          "name": "Mahakal Express", "id": "20413",
-          "trainType": "Express", "runningDays": ["T","Sa"],
-          "classes": ["3A","SL"],
-          "departure": "20:50", "destination": "SHRN",
-          "journeyMins": null, "distanceKm": 420, "expectedPlatform": 5
-        },
-        {
-          "name": "Gkp Csmt Spl", "id": "01080",
-          "trainType": "Special", "runningDays": ["M","Th"],
-          "classes": ["3A","SL"],
-          "departure": "22:25", "destination": "BPL",
-          "journeyMins": 605, "distanceKm": 418, "expectedPlatform": 1
-        },
-        {
-          "name": "Pushpak Express", "id": "12533",
-          "trainType": "Superfast", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["1A","2A","3A","SL","GN"],
-          "departure": "23:10", "destination": "BPL",
-          "journeyMins": 492, "distanceKm": 426, "expectedPlatform": 5
-        }
-      ]
+      "connectingTrain": "Pbh Bpl Express",
+      "connectingCode": "12184",
+      "connectingDepartureHub": "00:07",
+      "destinationArrival": "08:30 (BPL)"
     },
-
     {
-      "viaStation": "Delhi / Nizamuddin (NDLS/NZM)",
-      "viaCode": "NDLS/NZM",
-      "trains": [
-        {
-          "name": "Chhatisgarh Exp", "id": "18238",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL"],
-          "departure": "04:25", "destination": "BPL",
-          "journeyMins": 570, "distanceKm": 696, "expectedPlatform": 12
-        },
-        {
-          "name": "Millenium Exp", "id": "12646",
-          "trainType": "Superfast", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["1A","2A","3A","SL"],
-          "departure": "05:10", "destination": "BPL",
-          "journeyMins": 520, "distanceKm": 696, "expectedPlatform": 14
-        },
-        {
-          "name": "Punjab Mail", "id": "12138",
-          "trainType": "Mail", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["1A","2A","3A","SL"],
-          "departure": "05:10", "destination": "BPL",
-          "journeyMins": 500, "distanceKm": 696, "expectedPlatform": 15
-        },
-        {
-          "name": "Smpark Krnt Exp", "id": "12652",
-          "trainType": "Superfast", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["1A","2A","3A","SL"],
-          "departure": "05:20", "destination": "BPL",
-          "journeyMins": 510, "distanceKm": 696, "expectedPlatform": 16
-        },
-        {
-          "name": "Mngla Lksdp Exp", "id": "12618",
-          "trainType": "Superfast", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["1A","2A","3A","SL"],
-          "departure": "05:35", "destination": "BPL",
-          "journeyMins": 510, "distanceKm": 696, "expectedPlatform": 12
-        },
-        {
-          "name": "Shatabdi Express", "id": "12002",
-          "trainType": "Superfast", "runningDays": ["M","T","W","Th","F","Sa"],
-          "classes": ["1A","CC"],
-          "departure": "06:00", "destination": "BPL",
-          "journeyMins": 475, "distanceKm": 696, "expectedPlatform": 1
-        },
-        {
-          "name": "Samta Express", "id": "12808",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL"],
-          "departure": "07:00", "destination": "BPL",
-          "journeyMins": 495, "distanceKm": 696, "expectedPlatform": 10
-        },
-        {
-          "name": "Karntk S Kranti", "id": "22686",
-          "trainType": "Superfast", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["1A","2A","3A","SL"],
-          "departure": "08:15", "destination": "BPL",
-          "journeyMins": 495, "distanceKm": 696, "expectedPlatform": 16
-        },
-        {
-          "name": "Ypr S Kranti", "id": "12650",
-          "trainType": "Superfast", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["1A","2A","3A","SL"],
-          "departure": "08:20", "destination": "BPL",
-          "journeyMins": 505, "distanceKm": 696, "expectedPlatform": 8
-        },
-        {
-          "name": "Patalkot Exp", "id": "20424",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL"],
-          "departure": "11:20", "destination": "BPL",
-          "journeyMins": 505, "distanceKm": 696, "expectedPlatform": 11
-        },
-        {
-          "name": "Jhelum Express", "id": "11078",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL"],
-          "departure": "11:30", "destination": "BPL",
-          "journeyMins": 510, "distanceKm": 696, "expectedPlatform": 9
-        },
-        {
-          "name": "Sachkhand Exp", "id": "12716",
-          "trainType": "Superfast", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["1A","2A","3A","SL"],
-          "departure": "13:00", "destination": "BPL",
-          "journeyMins": 495, "distanceKm": 696, "expectedPlatform": 13
-        },
-        {
-          "name": "Himsagar Exp", "id": "16318",
-          "trainType": "Express", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL"],
-          "departure": "14:00", "destination": "BPL",
-          "journeyMins": 495, "distanceKm": 696, "expectedPlatform": 7
-        },
-        {
-          "name": "Nzm Jbp Sf Exp", "id": "12191",
-          "trainType": "Superfast", "runningDays": ["M","T","W","Th","F","Sa","Su"],
-          "classes": ["2A","3A","SL"],
-          "departure": "14:05", "destination": "BPL",
-          "journeyMins": 505, "distanceKm": 696, "expectedPlatform": 14
-        }
-      ]
+      "id": "CNB-002",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Gkp Hdp Spl",
+      "connectingCode": "01416",
+      "connectingDepartureHub": "00:25",
+      "destinationArrival": "10:30 (RKMP)"
+    },
+    {
+      "id": "CNB-003",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Pnbe Indb Exp",
+      "connectingCode": "19322",
+      "connectingDepartureHub": "00:35",
+      "destinationArrival": "09:30 (SHRN)"
+    },
+    {
+      "id": "CNB-004",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Kushinagar Exp",
+      "connectingCode": "22537",
+      "connectingDepartureHub": "01:30",
+      "destinationArrival": "09:50 (BPL)"
+    },
+    {
+      "id": "CNB-005",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Gkp Ltt Sf Exp",
+      "connectingCode": "20104",
+      "connectingDepartureHub": "06:20",
+      "destinationArrival": "14:35 (BPL)"
+    },
+    {
+      "id": "CNB-006",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Udyog Nagri Exp",
+      "connectingCode": "12174",
+      "connectingDepartureHub": "07:50",
+      "destinationArrival": "15:55 (BPL)"
+    },
+    {
+      "id": "CNB-007",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Ltt Express",
+      "connectingCode": "12144",
+      "connectingDepartureHub": "08:20",
+      "destinationArrival": "17:15 (BPL)"
+    },
+    {
+      "id": "CNB-008",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Rapti Sagar Exp",
+      "connectingCode": "12521",
+      "connectingDepartureHub": "13:17",
+      "destinationArrival": "20:55 (BPL)"
+    },
+    {
+      "id": "CNB-009",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Gkp Pnvl Exp",
+      "connectingCode": "15065",
+      "connectingDepartureHub": "16:00",
+      "destinationArrival": "00:35 (RKMP)"
+    },
+    {
+      "id": "CNB-010",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Kir Mmct Spl",
+      "connectingCode": "09190",
+      "connectingDepartureHub": "17:40",
+      "destinationArrival": "03:50 (SHRN)"
+    },
+    {
+      "id": "CNB-011",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Gkp Ypr Express",
+      "connectingCode": "15023",
+      "connectingDepartureHub": "17:55",
+      "destinationArrival": "02:55 (BPL)"
+    },
+    {
+      "id": "CNB-012",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Mahakal Express",
+      "connectingCode": "20413",
+      "connectingDepartureHub": "20:50",
+      "destinationArrival": "04:40 (SHRN)"
+    },
+    {
+      "id": "CNB-013",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Gkp Csmt Spl",
+      "connectingCode": "01080",
+      "connectingDepartureHub": "22:25",
+      "destinationArrival": "08:30 (BPL)"
+    },
+    {
+      "id": "CNB-014",
+      "via": "Kanpur Central",
+      "viaCode": "CNB",
+      "connectingTrain": "Pushpak Express",
+      "connectingCode": "12533",
+      "connectingDepartureHub": "23:10",
+      "destinationArrival": "07:00 (BPL)"
+    },
+    {
+      "id": "CNB-015",
+      "via": "Govindpuri",
+      "viaCode": "GOY",
+      "connectingTrain": "Amrit Bharat Exp",
+      "connectingCode": "22589",
+      "connectingDepartureHub": "23:15",
+      "destinationArrival": "08:07 (RKMP)"
+    },
+    {
+      "id": "DEL-001",
+      "via": "Hazrat Nizamuddin",
+      "viaCode": "NZM",
+      "connectingTrain": "Chhatisgarh Exp",
+      "connectingCode": "18238",
+      "connectingDepartureHub": "04:25",
+      "destinationArrival": "17:55 (BPL)"
+    },
+    {
+      "id": "DEL-002",
+      "via": "Hazrat Nizamuddin",
+      "viaCode": "NZM",
+      "connectingTrain": "Millenium Exp",
+      "connectingCode": "12646",
+      "connectingDepartureHub": "05:10",
+      "destinationArrival": "15:15 (BPL)"
+    },
+    {
+      "id": "DEL-003",
+      "via": "New Delhi",
+      "viaCode": "NDLS",
+      "connectingTrain": "Punjab Mail",
+      "connectingCode": "12138",
+      "connectingDepartureHub": "05:10",
+      "destinationArrival": "16:35 (BPL)"
+    },
+    {
+      "id": "DEL-004",
+      "via": "Hazrat Nizamuddin",
+      "viaCode": "NZM",
+      "connectingTrain": "Smpark Krnt Exp",
+      "connectingCode": "12652",
+      "connectingDepartureHub": "05:20",
+      "destinationArrival": "15:30 (BPL)"
+    },
+    {
+      "id": "DEL-005",
+      "via": "Hazrat Nizamuddin",
+      "viaCode": "NZM",
+      "connectingTrain": "Mngla Lksdp Exp",
+      "connectingCode": "12618",
+      "connectingDepartureHub": "05:35",
+      "destinationArrival": "16:20 (BPL)"
+    },
+    {
+      "id": "DEL-006",
+      "via": "New Delhi",
+      "viaCode": "NDLS",
+      "connectingTrain": "Shatabdi Expres",
+      "connectingCode": "12002",
+      "connectingDepartureHub": "06:00",
+      "destinationArrival": "14:12 (BPL)"
+    },
+    {
+      "id": "DEL-007",
+      "via": "Hazrat Nizamuddin",
+      "viaCode": "NZM",
+      "connectingTrain": "Samta Express",
+      "connectingCode": "12808",
+      "connectingDepartureHub": "07:00",
+      "destinationArrival": "17:35 (BPL)"
+    },
+    {
+      "id": "DEL-008",
+      "via": "New Delhi",
+      "viaCode": "NDLS",
+      "connectingTrain": "Karntk S Kranti",
+      "connectingCode": "22686",
+      "connectingDepartureHub": "08:15",
+      "destinationArrival": "18:20 (BPL)"
+    },
+    {
+      "id": "DEL-009",
+      "via": "Hazrat Nizamuddin",
+      "viaCode": "NZM",
+      "connectingTrain": "Ypr S Kranti",
+      "connectingCode": "12650",
+      "connectingDepartureHub": "08:20",
+      "destinationArrival": "16:55 (BPL)"
+    },
+    {
+      "id": "DEL-010",
+      "via": "Delhi Safdarjung",
+      "viaCode": "DSJ",
+      "connectingTrain": "Patalkot Exp",
+      "connectingCode": "20424",
+      "connectingDepartureHub": "11:20",
+      "destinationArrival": "21:50 (BPL)"
+    },
+    {
+      "id": "DEL-011",
+      "via": "New Delhi",
+      "viaCode": "NDLS",
+      "connectingTrain": "Jhelum Express",
+      "connectingCode": "11078",
+      "connectingDepartureHub": "11:30",
+      "destinationArrival": "00:00 (BPL)"
+    },
+    {
+      "id": "DEL-012",
+      "via": "New Delhi",
+      "viaCode": "NDLS",
+      "connectingTrain": "Sachkhand Exp",
+      "connectingCode": "12716",
+      "connectingDepartureHub": "13:00",
+      "destinationArrival": "22:35 (BPL)"
+    },
+    {
+      "id": "DEL-013",
+      "via": "New Delhi",
+      "viaCode": "NDLS",
+      "connectingTrain": "Himsagar Exp",
+      "connectingCode": "16318",
+      "connectingDepartureHub": "14:00",
+      "destinationArrival": "02:10 (BPL)"
+    },
+    {
+      "id": "DEL-014",
+      "via": "Hazrat Nizamuddin",
+      "viaCode": "NZM",
+      "connectingTrain": "Nzm Jbp Sf Exp",
+      "connectingCode": "12191",
+      "connectingDepartureHub": "14:05",
+      "destinationArrival": "01:55 (BPL)"
     }
-
   ]
 }

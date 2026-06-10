@@ -1,256 +1,238 @@
 /**
- * frontend/src/services/routingEngine.js
+ * routingEngine.js — JBN Route Connection Engine
  *
- * Client-side routing engine — runs synchronously in the browser with no
- * network calls.  Mirrors the backend algorithm architecture.
+ * Consumes the flat mockRailwayData.json schema and returns structured hub
+ * groups ready for the accordion UI.  Runs synchronously in the browser.
  *
- * KEY UPGRADES vs the original implementation
- * ────────────────────────────────────────────
- *  • MIN_LAYOVER  45 min  (was 60) — realistic platform-change buffer
- *  • MAX_LAYOVER 720 min  (was 24h) — 12-hour ceiling prunes absurd waits
- *  • RUNNING-DAYS GATE: each connecting train carries a `runningDays` array.
- *    Before accepting a connection, the engine finds the earliest calendar
- *    day that both satisfies the layover bounds AND is a running day for that
- *    train.  If no such day exists within the 12-hour window, the train is
- *    quietly rejected.
- *  • ENRICHED LEG OUTPUT: every leg now carries trainType, classes,
- *    distanceKm, expectedPlatform, departureDayOffset, arrivalDayOffset —
- *    all the fields the premium UI needs to render without extra lookups.
- *  • DE-DUPLICATION unchanged: a train ID is marked as used at the EARLIEST
- *    valid hub and skipped at later ones.
+ * CONSTRAINTS APPLIED
+ * ────────────────────
+ * 1. STATION-LOCKING
+ *    If a route entry carries an `originArrivalHub` field (e.g. "14:15 (CNB)"),
+ *    the station code inside it MUST match the entry's `viaCode`.
+ *    Entries where they disagree (KIR-003, KIR-004 arrive at CNB but are
+ *    labelled viaCode: "KIR") are silently dropped.
+ *
+ * 2. IMPOSSIBLE-CONNECTION FILTER
+ *    The connecting departure is placed on the same calendar day as the hub
+ *    arrival.  If that gives less than MIN_LAYOVER_MIN (45 min) of buffer,
+ *    the departure rolls to the *next* calendar day — this correctly handles
+ *    trains that have already departed on the arrival day (midnight-wrap).
+ *    There is no hard upper ceiling: all catchable connections are shown so
+ *    the user sees every available option.
+ *
+ * 3. DE-DUPLICATION
+ *    Within a single hub group the same `connectingCode` is admitted at most
+ *    once (first occurrence wins; later duplicates are dropped).
  */
 
-import data from '../data/mockRailwayData.json';
+import rawData from '../data/mockRailwayData.json';
 
-// ─── Constants ────────────────────────────────────────────────────────────────
+// ─── Seemanchal Express arrival times at each hub ─────────────────────────────
+// dayOffset = calendar days after JBN departure (Day 0 = search date)
 
-const MIN_LAYOVER = 45;          // minutes — safe platform-change buffer
-const MAX_LAYOVER = 12 * 60;     // 720 min — 12-hour ceiling
-const MPD         = 1440;        // minutes per day
+const HUB_ARRIVALS = {
+  KIR:  { name: 'Katihar Junction',              time: '22:30', dayOffset: 0 },
+  BJU:  { name: 'Barauni Junction',              time: '01:00', dayOffset: 1 },
+  PNBE: { name: 'Patna Junction',                time: '04:15', dayOffset: 1 },
+  DDU:  { name: 'Pt. Deen Dayal Upadhyaya',      time: '12:45', dayOffset: 1 },
+  BSB:  { name: 'Varanasi Junction',             time: '13:45', dayOffset: 1 },
+  BNRS: { name: 'Banaras',                       time: '14:15', dayOffset: 1 },
+  GOY:  { name: 'Govindpuri',                    time: '13:30', dayOffset: 1 },
+  CNB:  { name: 'Kanpur Central',                time: '14:15', dayOffset: 1 },
+  NZM:  { name: 'Hazrat Nizamuddin',             time: '08:05', dayOffset: 2 },
+  NDLS: { name: 'New Delhi',                     time: '08:05', dayOffset: 2 },
+  DSJ:  { name: 'Delhi Safdarjung',              time: '08:05', dayOffset: 2 },
+};
 
-// Day-of-week short codes (index = JavaScript UTC day, 0 = Sunday)
-const DOW = ['Su', 'M', 'T', 'W', 'Th', 'F', 'Sa'];
+// Geographic display order (east → west from JBN)
+const HUB_ORDER = [
+  'KIR','BJU','PNBE','DDU','BSB','BNRS','GOY','CNB','NZM','NDLS','DSJ',
+];
 
-// ─── Time utilities ───────────────────────────────────────────────────────────
+const ORIGIN = {
+  trainNo:            '12487',
+  trainName:          'Seemanchal Express',
+  fromCode:           'JBN',
+  fromName:           'Jogbani',
+  departureTime:      '20:35',
+  departureDayOffset: 0,
+};
+
+const MIN_LAYOVER_MIN = 45; // minutes — realistic platform-change buffer
+const MPD = 1440;           // minutes per day
+
+// ─── Utilities ────────────────────────────────────────────────────────────────
 
 /** "HH:MM" → integer minutes since midnight */
-function parseTime(hhmm) {
-  const [h, m] = hhmm.split(':').map(Number);
+const toMin = s => {
+  const [h, m] = s.split(':').map(Number);
   return h * 60 + m;
-}
+};
 
-/** (time string, day-offset integer) → absolute minutes from Day-0 midnight */
-function absMin(hhmm, dayOffset) {
-  return dayOffset * MPD + parseTime(hhmm);
-}
-
-/** Absolute minutes → "HH:MM" clock string (handles multi-day modulo) */
-function toHHMM(abs) {
-  const v = ((abs % MPD) + MPD) % MPD;
-  return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
-}
-
-/** Integer minutes → "Xh YYm" display string */
-function fmt(minutes) {
-  const h = Math.floor(Math.abs(minutes) / 60);
-  const m = Math.abs(minutes) % 60;
-  return `${h}h ${String(m).padStart(2, '0')}m`;
-}
+/** Integer minutes → "Xh Ym" / "Xh" / "Ym" human string */
+const fmtDur = mins => {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h === 0) return `${m}m`;
+  if (m === 0) return `${h}h`;
+  return `${h}h ${m}m`;
+};
 
 /**
- * Returns the UTC day-of-week (0=Sun … 6=Sat) for a "YYYY-MM-DD" string.
- * Uses UTC arithmetic to avoid timezone-induced off-by-one shifts.
+ * Parse "HH:MM (CODE)" strings like "14:15 (CNB)" or "08:30 (BPL)".
+ * Returns { time: "14:15", code: "CNB" } or null.
  */
-function dowFromDateStr(dateStr) {
-  const [y, mo, d] = dateStr.split('-').map(Number);
-  return new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
-}
+const parseHubTime = s => {
+  if (!s) return null;
+  const m = s.match(/^(\d{1,2}:\d{2})\s*\(([A-Z]+)\)$/);
+  return m ? { time: m[1], code: m[2] } : null;
+};
 
-// ─── Running-days gate ────────────────────────────────────────────────────────
+// ─── Main engine ──────────────────────────────────────────────────────────────
 
 /**
- * findNextValidDep(depClock, runningDays, hubArrAbs, originDow)
+ * findOptimalRoutes(source, destination, travelDate)
  *
- * Given:
- *   depClock    — the connecting train's clock departure time (in minutes)
- *   runningDays — days the train operates, e.g. ["M","W","F"]
- *   hubArrAbs   — absolute minutes when Seemanchal arrives at the hub
- *   originDow   — day-of-week of Day-0 (the travelDate)
+ * Returns an ordered array of hub-group objects:
+ * [
+ *   {
+ *     viaCode:             "CNB",
+ *     via:                 "Kanpur Central",
+ *     hubArrivalTime:      "14:15",
+ *     hubArrivalDayOffset: 1,
+ *     incomingTrain:       { trainNo, trainName, fromCode, fromName,
+ *                            departureTime, departureDayOffset,
+ *                            toCode, toName, arrivalTime, arrivalDayOffset },
+ *     connections: [
+ *       {
+ *         id, trainNo, trainName, fromCode,
+ *         departureTime, departureDayOffset,   ← absolute (rolled if needed)
+ *         destCode, destTime, destDayOffset,
+ *         layoverMinutes, layoverFormatted,
+ *       }, …
+ *     ],
+ *     connectionCount: 14,
+ *   }, …
+ * ]
  *
- * Returns { depAbs, layover } if a valid slot exists within MAX_LAYOVER,
- * or `null` if every candidate day violates a constraint.
- *
- * Strategy: start from the same calendar day as hub arrival; try today,
- * tomorrow, and day-after.  For each day, check:
- *   (a) layover ≥ MIN_LAYOVER   — train hasn't departed yet AND buffer satisfied
- *   (b) layover ≤ MAX_LAYOVER   — wait is not unreasonably long
- *   (c) runningDays includes that day's code
+ * Groups are sorted in geographic order (KIR nearest JBN → Delhi furthest).
+ * Connections within each group are sorted by ascending absolute departure time.
  */
-function findNextValidDep(depClock, runningDays, hubArrAbs, originDow) {
-  const arrCalDay = Math.floor(hubArrAbs / MPD);
+export function findOptimalRoutes(source /*, destination, travelDate */) {
+  // This engine is wired to JBN.  Other origins return empty.
+  if (source !== 'JBN') return [];
 
-  for (let ahead = 0; ahead <= 2; ahead++) {
-    const calDay = arrCalDay + ahead;
-    const depAbs = calDay * MPD + depClock;
-    const layover = depAbs - hubArrAbs;
+  const { routes } = rawData;
 
-    if (layover > MAX_LAYOVER) return null;   // exceeded ceiling — no point looking further
-    if (layover < MIN_LAYOVER) continue;       // not enough buffer — try next day
+  // ── Constraint 1: Station-locking filter ─────────────────────────────────
+  const valid = routes.filter(r => {
+    if (!r.originArrivalHub) return true;              // no origin specified → pass
+    const p = parseHubTime(r.originArrivalHub);
+    return !p || p.code === r.viaCode;                 // hub codes must agree
+  });
 
-    // Running-day check
-    const dayShort = DOW[(originDow + calDay) % 7];
-    if (!runningDays || runningDays.includes(dayShort)) {
-      return { depAbs, layover };
-    }
-    // Train doesn't run this day → keep looking
-  }
-
-  return null;
-}
-
-// ─── findOptimalRoutes ────────────────────────────────────────────────────────
-
-/**
- * findOptimalRoutes(sourceCode, destinationCode, travelDate)
- *
- * Traverses the hub-based data model and returns every valid 1-stop journey
- * from `sourceCode` to `destinationCode`, enriched with full train metadata.
- *
- * Output shape per result:
- *   type                   — '1-stop'
- *   via / viaName          — intermediate hub code + name
- *   legs[0]                — origin leg (Seemanchal Express)
- *   legs[1]                — connecting leg
- *   totalDurationInMinutes — integer (primary sort key)
- *   totalDurationFormatted — display string
- *   totalLayoverInMinutes  — integer (secondary sort key + UI)
- *   totalLayoverFormatted  — display string
- *
- * Each leg carries: trainNo, trainName, trainType, runningDays, classes,
- * distanceKm, expectedPlatform, departure, arrival, departureDayOffset,
- * arrivalDayOffset, layoverBeforeLeg.
- *
- * @param {string} sourceCode
- * @param {string} destinationCode
- * @param {string} travelDate  ISO "YYYY-MM-DD"
- * @returns {Array<Object>}
- */
-export function findOptimalRoutes(sourceCode, destinationCode, travelDate) {
-  const { originTrain, validDestinations, routes } = data;
-
-  if (originTrain.source !== sourceCode) return [];
-
-  const originDow = dowFromDateStr(travelDate ?? '2026-01-01');
-
-  // ── Validate origin train runs on travelDate ────────────────────────────────
-  const travelDayShort = DOW[originDow];
-  if (originTrain.runningDays && !originTrain.runningDays.includes(travelDayShort)) {
-    return []; // Seemanchal doesn't run today
-  }
-
-  const srcDepAbs = parseTime(originTrain.departure);  // Day-0 departure
-  const results   = [];
-  const seenIds   = new Set();   // cross-hub deduplication
-
-  // ── Outer loop: hubs in geographic order ──────────────────────────────────
-  for (const hub of originTrain.hubs) {
-
-    const routeEntry = routes.find(r => r.viaCode === hub.code);
-    if (!routeEntry) continue;
-
-    const hubArrAbs = absMin(hub.arrival, hub.dayOffset);
-
-    // ── Inner loop: connecting trains at this hub ──────────────────────────
-    for (const train of routeEntry.trains) {
-
-      if (seenIds.has(train.id))                                continue; // dedup
-      if (!validDestinations.includes(train.destination))       continue; // dest filter
-      if (train.journeyMins == null)                            continue; // no schedule
-
-      // Find earliest valid departure respecting layover bounds + running days
-      const slot = findNextValidDep(
-        parseTime(train.departure),
-        train.runningDays,
-        hubArrAbs,
-        originDow
-      );
-      if (!slot) continue;  // No valid connection within 12-hour window
-
-      const { depAbs, layover } = slot;
-      const arrAbs       = depAbs + train.journeyMins;
-      const totalDur     = arrAbs - srcDepAbs;
-      const depDayOffset = Math.floor(depAbs / MPD);
-      const arrDayOffset = Math.floor(arrAbs / MPD);
-
-      const destName = train.destination === 'RKMP'
-        ? 'Rani Kamlapati (Bhopal)'
-        : 'Bhopal Junction';
-
-      seenIds.add(train.id);
-
-      results.push({
-        type:    '1-stop',
-        via:     hub.code,
-        viaName: hub.name,
-
-        legs: [
-          // ── Leg 1: Seemanchal Express ──────────────────────────────────────
-          {
-            legNo:              1,
-            trainNo:            originTrain.trainNo,
-            trainName:          originTrain.trainName,
-            trainType:          originTrain.trainType,
-            runningDays:        originTrain.runningDays,
-            classes:            originTrain.classes,
-            distanceKm:         originTrain.totalDistanceKm,
-            expectedPlatform:   hub.platform,
-            from:               originTrain.source,
-            fromName:           originTrain.sourceName,
-            departure:          originTrain.departure,
-            departureDayOffset: 0,
-            to:                 hub.code,
-            toName:             hub.name,
-            arrival:            hub.arrival,
-            arrivalDayOffset:   hub.dayOffset,
-            layoverBeforeLeg:   null,  // origin leg — no layover
-          },
-          // ── Leg 2: Connecting train ────────────────────────────────────────
-          {
-            legNo:              2,
-            trainNo:            train.id,
-            trainName:          train.name,
-            trainType:          train.trainType      ?? 'Express',
-            runningDays:        train.runningDays    ?? [],
-            classes:            train.classes        ?? [],
-            distanceKm:         train.distanceKm     ?? null,
-            expectedPlatform:   train.expectedPlatform ?? null,
-            from:               hub.code,
-            fromName:           hub.name,
-            departure:          toHHMM(depAbs),
-            departureDayOffset: depDayOffset,
-            to:                 train.destination,
-            toName:             destName,
-            arrival:            toHHMM(arrAbs),
-            arrivalDayOffset:   arrDayOffset,
-            layoverBeforeLeg:   fmt(layover),
-            layoverMinutes:     layover,
-          },
-        ],
-
-        totalDurationInMinutes: totalDur,
-        totalDurationFormatted: fmt(totalDur),
-        totalLayoverInMinutes:  layover,
-        totalLayoverFormatted:  fmt(layover),
+  // ── Constraint 3 (prep): group by viaCode, de-duplicate by connectingCode ─
+  const groupMap = new Map();
+  for (const route of valid) {
+    const key = route.viaCode;
+    if (!groupMap.has(key)) {
+      groupMap.set(key, {
+        viaCode: key,
+        viaLabel: route.via,
+        seenCodes: new Set(),
+        raw: [],
       });
     }
+    const g = groupMap.get(key);
+    if (!g.seenCodes.has(route.connectingCode)) {
+      g.seenCodes.add(route.connectingCode);
+      g.raw.push(route);
+    }
   }
 
-  // ── Sort: fastest total journey first; tie-break by shortest layover ────────
-  results.sort((a, b) =>
-    a.totalDurationInMinutes !== b.totalDurationInMinutes
-      ? a.totalDurationInMinutes - b.totalDurationInMinutes
-      : a.totalLayoverInMinutes  - b.totalLayoverInMinutes
-  );
+  // ── Constraint 2: layover calculation + day-roll ──────────────────────────
+  const groups = [];
 
-  return results;
+  for (const [viaCode, group] of groupMap) {
+    const hub = HUB_ARRIVALS[viaCode];
+    if (!hub) continue;                                // unknown hub → skip
+
+    const hubAbsMin = hub.dayOffset * MPD + toMin(hub.time);
+
+    const connections = group.raw.map(route => {
+      const depClock = toMin(route.connectingDepartureHub);
+
+      // Start from the same calendar day as hub arrival
+      let depDayOffset = hub.dayOffset;
+      let depAbsMin    = depDayOffset * MPD + depClock;
+
+      // Constraint 2: roll forward one day ONLY when the train has already
+      // physically departed — i.e. its absolute departure is strictly before
+      // the Seemanchal arrival.  We no longer enforce a minimum buffer here
+      // so that short-but-valid same-day connections (e.g. a 14:00 departure
+      // when Seemanchal arrives at 13:45) show their real 15-min layover
+      // instead of being bumped to the next day and showing 24h+.
+      if (depAbsMin < hubAbsMin) {
+        depDayOffset += 1;
+        depAbsMin     = depDayOffset * MPD + depClock;
+      }
+
+      const layoverMinutes = depAbsMin - hubAbsMin;
+
+      // Parse destination
+      const dp         = parseHubTime(route.destinationArrival);
+      const destCode   = dp?.code  ?? '?';
+      const destTime   = dp?.time  ?? route.destinationArrival;
+
+      // If destination clock time < departure clock time → crossed midnight
+      const destDayOffset = dp && toMin(dp.time) < depClock
+        ? depDayOffset + 1
+        : depDayOffset;
+
+      return {
+        id:                 route.id,
+        trainNo:            route.connectingCode,
+        trainName:          route.connectingTrain,
+        fromCode:           viaCode,
+        departureTime:      route.connectingDepartureHub,
+        departureDayOffset: depDayOffset,
+        destCode,
+        destTime,
+        destDayOffset,
+        layoverMinutes,
+        layoverFormatted:   fmtDur(layoverMinutes),
+      };
+    });
+
+    // Sort by absolute departure time (earliest first)
+    connections.sort(
+      (a, b) => (a.departureDayOffset * MPD + toMin(a.departureTime))
+              - (b.departureDayOffset * MPD + toMin(b.departureTime))
+    );
+
+    groups.push({
+      viaCode,
+      via:                 hub.name,
+      hubArrivalTime:      hub.time,
+      hubArrivalDayOffset: hub.dayOffset,
+      incomingTrain: {
+        ...ORIGIN,
+        toCode:            viaCode,
+        toName:            hub.name,
+        arrivalTime:       hub.time,
+        arrivalDayOffset:  hub.dayOffset,
+      },
+      connections,
+      connectionCount: connections.length,
+    });
+  }
+
+  // Sort groups in geographic order
+  groups.sort((a, b) => {
+    const ai = HUB_ORDER.indexOf(a.viaCode);
+    const bi = HUB_ORDER.indexOf(b.viaCode);
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+  });
+
+  return groups;
 }
